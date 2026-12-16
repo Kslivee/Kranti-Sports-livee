@@ -23,7 +23,7 @@ Publish online (GitHub Pages)
 4. Open repository Settings → Pages.
 5. Under Build and deployment, choose “Deploy from a branch”, select the main branch and /(root), then Save.
 6. Wait for GitHub Pages to publish. The URL will look like:
-   https://YOUR-USERNAME.github.io/kranti-sports-live-overlay/
+   https://https://ksliveecricket/kranti-sports-live-overlay/
    Replace YOUR-USERNAME with your 
 GitHub username.
 
