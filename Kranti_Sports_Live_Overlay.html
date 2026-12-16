@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kranti Sports Live — Cricket Overlay</title>
+<style>
+:root{--cyan:#24e7ff;--blue:#0759d6;--red:#f04452;--gold:#ffd76a;--ink:#071426;--panel:rgba(4,13,30,.92);--line:rgba(74,211,255,.55)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:#fff}
+body{background:#101827}
+body.overlay-mode{width:1920px;height:1080px;min-height:1080px;overflow:hidden;background:transparent}
+#overlay{position:relative;width:1920px;height:1080px;overflow:hidden;background:transparent}
+.brand{position:absolute;top:34px;left:48px;display:flex;align-items:center;gap:15px;text-shadow:0 2px 10px #000}
+.logo{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,var(--cyan),#0b3c9b 60%,var(--red));border:3px solid #fff;font-weight:1000;font-size:20px;box-shadow:0 0 22px #00cfff88}
+.brandname{font-size:27px;letter-spacing:2px;font-weight:900}.brandtag{font-size:12px;letter-spacing:4px;color:var(--cyan);margin-top:5px}
+.match-tag{position:absolute;top:48px;right:54px;background:linear-gradient(100deg,#0a2c68dd,#7d1326dd);border:1px solid #ffffff60;padding:13px 22px;transform:skew(-10deg);font-size:19px;font-weight:900;letter-spacing:2px}
+.scoreboard{position:absolute;left:50%;top:118px;transform:translateX(-50%);width:1280px;filter:drop-shadow(0 12px 24px #0009)}
+.score-head{height:47px;background:linear-gradient(90deg,#07162e,#0b4da8 48%,#7d1027);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;clip-path:polygon(0 0,98.8% 0,100% 100%,1.2% 100%);font-size:15px;font-weight:900;letter-spacing:2px}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3c54;box-shadow:0 0 12px #ff304e;margin-right:8px}
+.score-main{height:158px;display:grid;grid-template-columns:1fr 1.2fr 1fr;background:linear-gradient(100deg,rgba(3,16,39,.97),rgba(7,38,82,.96) 50%,rgba(54,8,26,.97));border:1px solid #4bd9ff88;border-top:0;position:relative}
+.team{display:flex;align-items:center;gap:17px;padding:18px 28px}.team.right{justify-content:flex-end;text-align:right}
+.team-crest{width:68px;height:68px;flex:0 0 68px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0f77e8,#071a3d);border:2px solid var(--cyan);font-size:23px;font-weight:1000;box-shadow:0 0 18px #00cfff55}
+.team.right .team-crest{background:linear-gradient(135deg,#ed374e,#541124);border-color:#ff7a86}
+.team-name{font-size:23px;font-weight:900;letter-spacing:1px;max-width:220px;overflow:hidden;text-overflow:ellipsis}.team-sub{font-size:12px;color:#b7d7ff;letter-spacing:2px;margin-top:8px}
+.runs{align-self:center;text-align:center;border-left:1px solid #ffffff22;border-right:1px solid #ffffff22;padding:0 15px}
+.bigscore{font-size:66px;font-weight:1000;letter-spacing:-2px;line-height:1;text-shadow:0 0 22px #12bfff4a;white-space:nowrap}
+.bigscore .slash{color:#ff5368;padding:0 5px}.overs{font-size:18px;color:#c7e6ff;letter-spacing:2px;margin-top:12px}.overs strong{color:#fff}
+.score-foot{height:47px;display:grid;grid-template-columns:1fr 1fr 1fr;background:linear-gradient(90deg,#082b64,#07152c 50%,#541123);border:1px solid #4bd9ff66;border-top:0}
+.foot-cell{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;border-right:1px solid #ffffff1f}.foot-cell:last-child{border:0}.foot-label{color:#7cecff;font-size:12px;letter-spacing:1.5px}
+.players{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);width:960px;display:grid;grid-template-columns:1fr 1fr;gap:12px;filter:drop-shadow(0 6px 18px #0008)}
+.player{height:74px;background:linear-gradient(100deg,rgba(4,18,43,.96),rgba(8,48,91,.93));border:1px solid #37d8ff80;display:flex;align-items:center;padding:0 22px;gap:16px;clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%)}
+.player.bowler{background:linear-gradient(100deg,rgba(48,8,22,.96),rgba(94,17,35,.93));border-color:#ff617d80}
+.player-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#0c64c8;border:1px solid #70eaff;font-size:19px}
+.bowler .player-icon{background:#b52240;border-color:#ff9ba9}
+.player-label{font-size:11px;color:#75eaff;font-weight:900;letter-spacing:2px;margin-bottom:5px}.bowler .player-label{color:#ff9cab}
+.player-name{font-size:18px;font-weight:900}.player-stat{margin-left:auto;font-size:18px;font-weight:900;color:#fff;white-space:nowrap}
+.bottom-line{position:absolute;left:48px;right:48px;bottom:24px;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),#145ad2,var(--red),transparent);opacity:.8}
+.corner{position:absolute;width:90px;height:90px;border-color:#22dfff88;border-style:solid;opacity:.55}.corner.tl{top:22px;left:22px;border-width:2px 0 0 2px}.corner.br{bottom:22px;right:22px;border-width:0 2px 2px 0;border-color:#ff496888}
+#app{max-width:1200px;margin:0 auto;padding:22px}
+.app-header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:18px}
+.app-header h1{font-size:25px;margin:0}.app-header p{color:#a9bad2;margin:7px 0 0}
+.app-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #38618d;background:#102844;color:#fff;padding:10px 13px;border-radius:8px;font-weight:700;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#075bc8,#b91e42);border:0}button:hover{filter:brightness(1.18)}
+.layout{display:grid;grid-template-columns:370px 1fr;gap:18px;align-items:start}
+.panel{background:#101d30;border:1px solid #263b56;border-radius:13px;padding:17px}
+.panel h2{font-size:16px;letter-spacing:.5px;margin:0 0 15px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:#a9c3df;font-weight:700}
+input,select{width:100%;background:#081526;color:#fff;border:1px solid #2a4767;border-radius:7px;padding:10px;font:inherit;min-width:0}
+input:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
+.form-section{margin-bottom:19px;padding-bottom:17px;border-bottom:1px solid #263b56}.form-section:last-child{border:0;margin:0;padding:0}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{font-size:12px;color:#91a9c5;line-height:1.55}
+.preview-wrap{background:#08111f;border:1px solid #2b4564;border-radius:13px;padding:12px}
+.preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#adc6e3;font-size:12px}
+#preview{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#143b59 0,#0b1a2c 42%,#050a12 100%);border-radius:7px}
+#preview:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 70px,#ffffff04 71px 73px)}
+.preview-overlay{position:absolute;inset:0;transform-origin:top left}
+.preview-overlay .brand{top:3.2%;left:2.5%;gap:7px}.preview-overlay .logo{width:35px;height:35px;font-size:11px;border-width:2px}.preview-overlay .brandname{font-size:14px;letter-spacing:1px}.preview-overlay .brandtag{font-size:6px;letter-spacing:2px;margin-top:2px}
+.preview-overlay .match-tag{top:4%;right:2.7%;font-size:10px;padding:7px 11px}
+.preview-overlay .scoreboard{top:11%;width:67%;}.preview-overlay .score-head{height:24px;padding:0 12px;font-size:8px;letter-spacing:1px}.preview-overlay .score-main{height:82px}
+.preview-overlay .team{gap:8px;padding:8px 12px}.preview-overlay .team-crest{width:35px;height:35px;flex-basis:35px;font-size:12px;border-width:1px}.preview-overlay .team-name{font-size:12px;max-width:110px}.preview-overlay .team-sub{font-size:6px;letter-spacing:1px;margin-top:3px}
+.preview-overlay .runs{padding:0 6px}.preview-overlay .bigscore{font-size:34px;letter-spacing:-1px}.preview-overlay .overs{font-size:9px;margin-top:5px;letter-spacing:1px}
+.preview-overlay .score-foot{height:25px}.preview-overlay .foot-cell{gap:4px;font-size:7px}.preview-overlay .foot-label{font-size:6px;letter-spacing:.5px}
+.preview-overlay .players{bottom:5%;width:50%;gap:5px}.preview-overlay .player{height:37px;padding:0 8px;gap:6px}.preview-overlay .player-icon{width:22px;height:22px;font-size:10px}.preview-overlay .player-label{font-size:6px;letter-spacing:1px;margin-bottom:2px}.preview-overlay .player-name{font-size:9px}.preview-overlay .player-stat{font-size:9px}
+.preview-overlay .bottom-line{left:2.5%;right:2.5%;bottom:2%;height:2px}.preview-overlay .corner{width:25px;height:25px}.preview-overlay .corner.tl{top:2%;left:2%}.preview-overlay .corner.br{bottom:2%;right:2%}
+.status{color:#77edb3;font-size:12px;margin-top:9px;min-height:16px}
+body.overlay-mode #app{display:none}body.overlay-mode #overlay{display:block}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.app-header{align-items:flex-start;flex-direction:column}#app{padding:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <div><h1>🏏 Kranti Sports Live — Overlay Studio</h1><p>Full broadcast scoreboard · manual score control · 16:9 transparent overlay</p></div>
+    <div class="app-actions">
+      <button class="primary" id="openOverlay">Open Overlay View</button>
+      <button id="downloadState">Export Match Data</button>
+      <button id="reset">Reset Demo</button>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="panel">
+      <div class="form-section">
+        <h2>Match & Teams</h2>
+        <div class="field-grid">
+          <div class="field full"><label for="matchName">Match title</label><input id="matchName" data-key="matchName" value="LIVE CRICKET MATCH"></div>
+          <div class="field"><label for="teamA">Team A</label><input id="teamA" data-key="teamA" value="KRANTI XI"></div>
+          <div class="field"><label for="teamB">Team B</label><input id="teamB" data-key="teamB" value="VISITORS XI"></div>
+          <div class="field"><label for="shortA">Team A initials</label><input id="shortA" data-key="shortA" value="KXI" maxlength="4"></div>
+          <div class="field"><label for="shortB">Team B initials</label><input id="shortB" data-key="shortB" value="VXI" maxlength="4"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h2>Scoreboard</h2>
+        <div class="field-grid">
+          <div class="field"><label for="runs">Runs</label><input id="runs" data-key="runs" type="number" min="0" max="999" value="0"></div>
+          <div class="field"><label for="wickets">Wickets</label><input id="wickets" data-key="wickets" type="number" min="0" max="10" value="0"></div>
+          <div class="field"><label for="overs">Completed overs</label><input id="overs" data-key="overs" type="number" min="0" max="99" value="0"></div>
+          <div class="field"><label for="balls">Balls in current over</label><select id="balls" data-key="balls"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          <div class="field"><label for="innings">Innings / status</label><input id="innings" data-key="innings" value="1ST INNINGS"></div>
+          <div class="field"><label for="target">Target (optional)</label><input id="target" data-key="target" placeholder="e.g. 146"></div>
+          <div class="field"><label for="extras">Extras</label><input id="extras" data-key="extras" type="number" min="0" value="0"></div>
+          <div class="field"><label for="runRate">Run rate</label><input id="runRate" data-key="runRate" placeholder="Auto" readonly></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h2>Players</h2>
+        <div class="field-grid">
+          <div class="field full"><label for="batter1">Striker / batter</label><input id="batter1" data-key="batter1" value="BATTER ONE"></div>
+          <div class="field"><label for="batterRuns">Batter runs</label><input id="batterRuns" data-key="batterRuns" type="number" min="0" value="0"></div>
+          <div class="field"><label for="batterBalls">Balls faced</label><input id="batterBalls" data-key="batterBalls" type="number" min="0" value="0"></div>
+          <div class="field full"><label for="batter2">Non-striker (optional)</label><input id="batter2" data-key="batter2" value="BATTER TWO"></div>
+          <div class="field full"><label for="bowler">Bowler</label><input id="bowler" data-key="bowler" value="BOWLER ONE"></div>
+          <div class="field"><label for="bowlerWickets">Bowler wickets</label><input id="bowlerWickets" data-key="bowlerWickets" type="number" min="0" value="0"></div>
+          <div class="field"><label for="bowlerRuns">Runs conceded</label><input id="bowlerRuns" data-key="bowlerRuns" type="number" min="0" value="0"></div>
+        </div>
+        <div class="button-row">
+          <button id="apply" class="primary">Apply Score / Update Overlay</button>
+          <button id="save">Save in This Browser</button>
+        </div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="preview-wrap">
+      <div class="preview-top"><span>LIVE PREVIEW · 16:9</span><span>Transparent overlay on stream</span></div>
+      <div id="preview"><div class="preview-overlay" id="previewOverlay"></div></div>
+      <p class="hint">Preview uses a sample stadium background to show placement. The actual overlay view has a transparent background, so your live camera remains visible underneath.</p>
+      <div class="panel" style="margin-top:14px">
+        <h2>Streamlabs setup</h2>
+        <ol class="hint" style="padding-left:20px;line-height:1.8">
+          <li>Host this HTML file on GitHub Pages or another static host.</li>
+          <li>Open the published page and test the control panel.</li>
+          <li>In Streamlabs, add a <b>Browser Source</b> above your camera source.</li>
+          <li>Use the published URL with <code>?mode=overlay</code> and set width <b>1920</b>, height <b>1080</b>.</li>
+          <li>Keep in mind: a separate controller page may not sync into Streamlabs automatically. This starter file stores data in the current browser; for remote control from a separate browser/device, add a shared cloud database.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="overlay" aria-label="Transparent cricket broadcast overlay">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="brand"><div class="logo">KSL</div><div><div class="brandname">KRANTI SPORTS LIVE</div><div class="brandtag">CRICKET • LIVE BROADCAST</div></div></div>
+  <div class="match-tag" id="oMatch">LIVE CRICKET MATCH</div>
+  <section class="scoreboard">
+    <div class="score-head"><span><span class="live-dot"></span>LIVE SCORE</span><span id="oInnings">1ST INNINGS</span><span>KRANTI SPORTS LIVE</span></div>
+    <div class="score-main">
+      <div class="team"><div class="team-crest" id="oShortA">KXI</div><div><div class="team-name" id="oTeamA">KRANTI XI</div><div class="team-sub">BATTING</div></div></div>
+      <div class="runs"><div class="bigscore"><span id="oRuns">0</span><span class="slash">/</span><span id="oWickets">0</span></div><div class="overs">OVERS <strong id="oOvers">0.0</strong></div></div>
+      <div class="team right"><div><div class="team-name" id="oTeamB">VISITORS XI</div><div class="team-sub" id="oTarget">ON THE FIELD</div></div><div class="team-crest" id="oShortB">VXI</div></div>
+    </div>
+    <div class="score-foot">
+      <div class="foot-cell"><span class="foot-label">RUN RATE</span><strong id="oRR">0.00</strong></div>
+      <div class="foot-cell"><span class="foot-label">EXTRAS</span><strong id="oExtras">0</strong></div>
+      <div class="foot-cell"><span class="foot-label">MATCH</span><strong id="oMatchShort">LIVE</strong></div>
+    </div>
+  </section>
+  <div class="players">
+    <div class="player"><div class="player-icon">🏏</div><div><div class="player-label">BATTER</div><div class="player-name" id="oBatter">BATTER ONE</div></div><div class="player-stat"><span id="oBR">0</span> (<span id="oBB">0</span>)</div></div>
+    <div class="player bowler"><div class="player-icon">🎯</div><div><div class="player-label">BOWLER</div><div class="player-name" id="oBowler">BOWLER ONE</div></div><div class="player-stat"><span id="oBW">0</span>/<span id="oBC">0</span></div></div>
+  </div>
+  <div class="bottom-line"></div>
+</div>
+
+<script>
+(function(){
+const defaults={matchName:"LIVE CRICKET MATCH",teamA:"KRANTI XI",teamB:"VISITORS XI",shortA:"KXI",shortB:"VXI",runs:0,wickets:0,overs:0,balls:0,innings:"1ST INNINGS",target:"",extras:0,batter1:"BATTER ONE",batterRuns:0,batterBalls:0,batter2:"BATTER TWO",bowler:"BOWLER ONE",bowlerWickets:0,bowlerRuns:0};
+const params=new URLSearchParams(location.search);
+const overlayOnly=params.get("mode")==="overlay";
+if(overlayOnly)document.body.classList.add("overlay-mode");
+const inputs=[...document.querySelectorAll("[data-key]")];
+function readForm(){const d={};for(const el of inputs){let v=el.value;if(el.type==="number")v=Math.max(Number(el.min||0),Number(v||0));d[el.dataset.key]=v;}return d;}
+function putForm(d){for(const el of inputs)if(d[el.dataset.key]!==undefined)el.value=d[el.dataset.key];}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function set(id,value){const el=document.getElementById(id);if(el)el.textContent=value;}
+function render(d){
+const totalBalls=Number(d.overs)*6+Number(d.balls), rr=totalBalls?Number(d.runs)/(totalBalls/6):0;
+set("oMatch",d.matchName||"LIVE CRICKET MATCH");set("oInnings",d.innings||"INNINGS");
+set("oTeamA",d.teamA||"TEAM A");set("oTeamB",d.teamB||"TEAM B");set("oShortA",(d.shortA||"A").toUpperCase());set("oShortB",(d.shortB||"B").toUpperCase());
+set("oRuns",d.runs);set("oWickets",d.wickets);set("oOvers",`${d.overs}.${d.balls}`);set("oRR",rr.toFixed(2));set("oExtras",d.extras);
+set("oTarget",d.target?`TARGET ${d.target}`:"ON THE FIELD");set("oMatchShort",(d.matchName||"LIVE").toUpperCase().slice(0,22));
+set("oBatter",d.batter1||"BATTER");set("oBR",d.batterRuns);set("oBB",d.batterBalls);set("oBowler",d.bowler||"BOWLER");set("oBW",d.bowlerWickets);set("oBC",d.bowlerRuns);
+const preview=document.getElementById("previewOverlay");
+if(preview){const live=document.getElementById("overlay");preview.innerHTML=live.innerHTML;}
+const rrField=document.getElementById("runRate");if(rrField)rrField.value=rr.toFixed(2);
+}
+function getSaved(){try{return JSON.parse(localStorage.getItem("ksl-overlay-state")||"null")}catch(e){return null}}
+function save(show=true){const d=readForm();try{localStorage.setItem("ksl-overlay-state",JSON.stringify(d));}catch(e){}render(d);if(show){const s=document.getElementById("status");if(s)s.textContent="Score applied. Overlay updated in this page.";}}
+function load(){const d=getSaved()||defaults;putForm(d);render(d);}
+document.getElementById("apply")?.addEventListener("click",()=>save(true));
+document.getElementById("save")?.addEventListener("click",()=>{save(false);document.getElementById("status").textContent="Saved in this browser."});
+inputs.forEach(el=>el.addEventListener("change",()=>{if(!overlayOnly)render(readForm())}));
+document.getElementById("openOverlay")?.addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.set("mode","overlay");window.open(u.toString(),"_blank","noopener");});
+document.getElementById("downloadState")?.addEventListener("click",()=>{const blob=new Blob([JSON.stringify(readForm(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kranti-sports-live-match.json";a.click();URL.revokeObjectURL(a.href);});
+document.getElementById("reset")?.addEventListener("click",()=>{putForm(defaults);save(true);});
+if(overlayOnly){
+let d=getSaved()||defaults;render(d);
+try{const channel=new BroadcastChannel("ksl-overlay");channel.onmessage=e=>{if(e.data&&typeof e.data==="object")render(e.data)};}catch(e){}
+}else{
+load();
+try{const channel=new BroadcastChannel("ksl-overlay");document.getElementById("apply")?.addEventListener("click",()=>channel.postMessage(readForm()));}catch(e){}
+}
+})();
+</script>
+</body>
+</html>
